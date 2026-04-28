@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block title %}学生管理 - 成绩管理系统{% endblock %}
+
+{% block content %}
+<h2>学生管理</h2>
+<hr style="margin: 20px 0;">
+
+<div style="margin-bottom: 20px;">
+    <a href="{% url 'grades:student_add' %}" class="btn">添加学生</a>
+</div>
+
+{% if students %}
+<table>
+    <thead>
+        <tr>
+            <th>学号</th>
+            <th>姓名</th>
+            <th>班级</th>
+            <th>性别</th>
+            <th>创建时间</th>
+            <th>操作</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for student in students %}
+        <tr>
+            <td>{{ student.student_id }}</td>
+            <td>{{ student.name }}</td>
+            <td>{{ student.class_name }}</td>
+            <td>{{ student.gender }}</td>
+            <td>{{ student.created_at|date:"Y-m-d H:i" }}</td>
+            <td>
+                <a href="{% url 'grades:student_edit' student.pk %}" class="btn" style="padding: 4px 8px; font-size: 12px;">编辑</a>
+                <a href="{% url 'grades:student_delete' student.pk %}" class="btn btn-danger" style="padding: 4px 8px; font-size: 12px;">删除</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p style="text-align: center; color: #666; padding: 40px;">暂无学生信息，请先添加学生。</p>
+{% endif %}
+{% endblock %}

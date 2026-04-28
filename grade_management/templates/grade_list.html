@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+
+{% block title %}成绩查询 - 成绩管理系统{% endblock %}
+
+{% block content %}
+<h2>成绩查询</h2>
+<hr style="margin: 20px 0;">
+
+<div style="padding: 15px; background-color: #f8f9fa; border-radius: 5px; margin-bottom: 20px;">
+    <form method="get" style="display: flex; gap: 15px; align-items: flex-end; flex-wrap: wrap;">
+        {% for field in form %}
+        <div style="min-width: 200px;">
+            <label style="display: block; margin-bottom: 5px; font-size: 14px;">{{ field.label }}</label>
+            {{ field }}
+        </div>
+        {% endfor %}
+        <div>
+            <button type="submit" class="btn">查询</button>
+            <a href="{% url 'grades:grade_list' %}" class="btn" style="background-color: #95a5a6;">重置</a>
+        </div>
+    </form>
+</div>
+
+{% if grades %}
+<table>
+    <thead>
+        <tr>
+            <th>学号</th>
+            <th>学生姓名</th>
+            <th>班级</th>
+            <th>课程</th>
+            <th>成绩</th>
+            <th>录入教师</th>
+            <th>录入时间</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for grade in grades %}
+        <tr>
+            <td>{{ grade.student.student_id }}</td>
+            <td>{{ grade.student.name }}</td>
+            <td>{{ grade.student.class_name }}</td>
+            <td>{{ grade.course.name }}</td>
+            <td>{{ grade.score }}</td>
+            <td>{% if grade.entered_by %}{{ grade.entered_by.name }}{% else %}-{% endif %}</td>
+            <td>{{ grade.created_at|date:"Y-m-d H:i" }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p style="text-align: center; color: #666; padding: 40px;">暂无成绩数据{% if form.is_valid and form.cleaned_data %}{% else %}，请先录入成绩{% endif %}</p>
+{% endif %}
+{% endblock %}

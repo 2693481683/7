@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block title %}教师管理 - 成绩管理系统{% endblock %}
+
+{% block content %}
+<h2>教师管理</h2>
+<hr style="margin: 20px 0;">
+
+{% if teachers %}
+<table>
+    <thead>
+        <tr>
+            <th>工号</th>
+            <th>姓名</th>
+            <th>关联用户</th>
+            <th>创建时间</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for teacher in teachers %}
+        <tr>
+            <td>{{ teacher.teacher_id }}</td>
+            <td>{{ teacher.name }}</td>
+            <td>{{ teacher.user.username }}</td>
+            <td>{{ teacher.created_at|date:"Y-m-d H:i" }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p style="text-align: center; color: #666; padding: 40px;">暂无教师信息。</p>
+{% endif %}
+
+<div style="margin-top: 30px; padding: 15px; background-color: #fff5e6; border-radius: 5px;">
+    <h4 style="color: #e67e22; margin-bottom: 10px;">说明</h4>
+    <p style="color: #666; font-size: 14px;">
+        教师信息需要在Django后台管理界面（/admin/）中添加：<br>
+        1. 先创建一个Django用户（User）<br>
+        2. 然后创建教师（Teacher）记录并关联到该用户<br>
+        3. 教师用户登录后可以录入成绩和查询成绩
+    </p>
+</div>
+{% endblock %}
