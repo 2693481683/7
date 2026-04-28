@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block title %}成绩录入 - 成绩管理系统{% endblock %}
+
+{% block content %}
+<h2>成绩录入</h2>
+<hr style="margin: 20px 0;">
+
+<form method="post" style="max-width: 500px;">
+    {% csrf_token %}
+    
+    {% for field in form %}
+    <div class="form-group">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% if field.errors %}
+            {% for error in field.errors %}
+            <p style="color: #e74c3c; font-size: 12px; margin-top: 5px;">{{ error }}</p>
+            {% endfor %}
+        {% endif %}
+    </div>
+    {% endfor %}
+    
+    <div style="margin-top: 20px;">
+        <button type="submit" class="btn btn-success">录入成绩</button>
+        <a href="{% url 'grades:home' %}" class="btn" style="background-color: #95a5a6;">返回</a>
+    </div>
+</form>
+
+<div style="margin-top: 30px; padding: 15px; background-color: #e8f4f8; border-radius: 5px;">
+    <h4 style="color: #3498db; margin-bottom: 10px;">操作说明</h4>
+    <p style="color: #666; font-size: 14px;">
+        1. 先在下拉菜单中选择学生<br>
+        2. 选择要录入成绩的课程<br>
+        3. 输入成绩（0-100分，支持小数）<br>
+        4. 点击"录入成绩"按钮保存<br>
+        <br>
+        <strong>注意：</strong>每位学生每门课程只能录入一次成绩。
+    </p>
+</div>
+{% endblock %}

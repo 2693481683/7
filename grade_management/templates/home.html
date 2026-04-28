@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+
+{% block title %}首页 - 成绩管理系统{% endblock %}
+
+{% block content %}
+<h2>欢迎使用成绩管理系统</h2>
+<hr style="margin: 20px 0;">
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-top: 20px;">
+    {% if is_admin %}
+    <div style="padding: 20px; background-color: #e8f4f8; border-radius: 5px; text-align: center;">
+        <h3 style="color: #3498db; margin-bottom: 10px;">学生管理</h3>
+        <p style="color: #666; margin-bottom: 15px;">管理学生信息，包括添加、编辑、删除</p>
+        <a href="{% url 'grades:student_list' %}" class="btn">进入管理</a>
+    </div>
+    
+    <div style="padding: 20px; background-color: #f8f4e8; border-radius: 5px; text-align: center;">
+        <h3 style="color: #f39c12; margin-bottom: 10px;">教师管理</h3>
+        <p style="color: #666; margin-bottom: 15px;">查看教师信息列表</p>
+        <a href="{% url 'grades:teacher_list' %}" class="btn" style="background-color: #f39c12;">进入管理</a>
+    </div>
+    {% endif %}
+    
+    {% if is_admin or is_teacher %}
+    <div style="padding: 20px; background-color: #e8f8e8; border-radius: 5px; text-align: center;">
+        <h3 style="color: #27ae60; margin-bottom: 10px;">成绩录入</h3>
+        <p style="color: #666; margin-bottom: 15px;">手动录入学生各科成绩</p>
+        <a href="{% url 'grades:grade_input' %}" class="btn" style="background-color: #27ae60;">开始录入</a>
+    </div>
+    
+    <div style="padding: 20px; background-color: #f8e8f8; border-radius: 5px; text-align: center;">
+        <h3 style="color: #9b59b6; margin-bottom: 10px;">成绩查询</h3>
+        <p style="color: #666; margin-bottom: 15px;">按学生姓名、班级模糊查询成绩</p>
+        <a href="{% url 'grades:grade_list' %}" class="btn" style="background-color: #9b59b6;">开始查询</a>
+    </div>
+    {% endif %}
+</div>
+
+{% if is_admin %}
+<div style="margin-top: 30px; padding: 20px; background-color: #fff5e6; border-radius: 5px;">
+    <h3 style="color: #e67e22; margin-bottom: 10px;">系统提示</h3>
+    <p style="color: #666;">
+        <strong>管理员操作说明：</strong><br>
+        1. 使用管理员账户登录系统<br>
+        2. 在"学生管理"中添加、编辑或删除学生信息<br>
+        3. 在"教师管理"中查看教师信息（需在Django后台添加）<br>
+        4. 在"成绩录入"中录入学生各科成绩<br>
+        5. 在"成绩查询"中按姓名或班级查询成绩<br>
+        <br>
+        <strong>注意：</strong>教师和课程信息需要先在Django后台（/admin/）添加。
+    </p>
+</div>
+{% endif %}
+{% endblock %}
