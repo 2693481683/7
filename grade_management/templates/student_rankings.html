@@ -1,0 +1,161 @@
+{% extends 'base.html' %}
+
+{% block title %}成绩排名 - 成绩管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>成绩排名</h2>
+    <p>学生成绩排名统计</p>
+</div>
+
+<div class="search-form">
+    <form method="get" class="form-row">
+        {% for field in form %}
+        <div class="form-group">
+            <label>{{ field.label }}</label>
+            {{ field }}
+        </div>
+        {% endfor %}
+        <div class="btn-group">
+            <button type="submit" class="btn">查询</button>
+            <a href="{% url 'grades:student_rankings' %}" class="btn btn-secondary">重置</a>
+        </div>
+    </form>
+</div>
+
+{% if student_scores %}
+<div class="card">
+    <div class="card-header">排名可视化（前10名）</div>
+    <div class="chart-container">
+        <canvas id="rankingChart"></canvas>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">排名详情</div>
+    <table>
+        <thead>
+            <tr>
+                <th>排名</th>
+                <th>学号</th>
+                <th>姓名</th>
+                <th>班级</th>
+                <th>平均分</th>
+                <th>成绩记录数</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in student_scores %}
+            <tr>
+                <td>
+                    {% if item.rank == 1 %}
+                    <span class="badge" style="background: #f1c40f; color: #fff;">🥇 第1名</span>
+                    {% elif item.rank == 2 %}
+                    <span class="badge" style="background: #bdc3c7; color: #fff;">🥈 第2名</span>
+                    {% elif item.rank == 3 %}
+                    <span class="badge" style="background: #d35400; color: #fff;">🥉 第3名</span>
+                    {% else %}
+                    <span class="badge badge-info">第{{ item.rank }}名</span>
+                    {% endif %}
+                </td>
+                <td>{{ item.student.student_id }}</td>
+                <td>{{ item.student.name }}</td>
+                <td>{{ item.student.class_name }}</td>
+                <td><strong style="color: #667eea;">{{ item.avg_score|floatformat:2 }}</strong></td>
+                <td>{{ item.grade_count }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="card">
+    <div class="card-header">导出个人报表</div>
+    <div style="padding: 15px;">
+        <p style="color: #666; margin-bottom: 15px;">选择学生导出个人成绩报表：</p>
+        <select id="studentSelect" class="form-control" style="max-width: 300px; margin-bottom: 15px;">
+            <option value="">请选择学生</option>
+            {% for item in student_scores %}
+            <option value="{{ item.student.student_id }}">{{ item.student.student_id }} - {{ item.student.name }}</option>
+            {% endfor %}
+        </select>
+        <a id="exportBtn" href="#" class="btn btn-success" onclick="return false;">📥 导出个人报表</a>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var rankingsNames = {{ rankings_names|safe }};
+    var rankingsScores = {{ rankings_scores|safe }};
+    
+    if (rankingsNames && rankingsNames.length > 0) {
+        var ctx = document.getElementById('rankingChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: rankingsNames,
+                datasets: [{
+                    label: '平均分',
+                    data: rankingsScores,
+                    backgroundColor: [
+                        'rgba(241, 196, 15, 0.7)',
+                        'rgba(189, 195, 199, 0.7)',
+                        'rgba(211, 84, 0, 0.7)',
+                        'rgba(102, 126, 234, 0.7)',
+                        'rgba(46, 204, 113, 0.7)',
+                        'rgba(52, 152, 219, 0.7)',
+                        'rgba(155, 89, 182, 0.7)',
+                        'rgba(230, 126, 34, 0.7)',
+                        'rgba(26, 188, 156, 0.7)',
+                        'rgba(52, 73, 94, 0.7)'
+                    ],
+                    borderColor: [
+                        'rgba(241, 196, 15, 1)',
+                        'rgba(189, 195, 199, 1)',
+                        'rgba(211, 84, 0, 1)',
+                        'rgba(102, 126, 234, 1)',
+                        'rgba(46, 204, 113, 1)',
+                        'rgba(52, 152, 219, 1)',
+                        'rgba(155, 89, 182, 1)',
+                        'rgba(230, 126, 34, 1)',
+                        'rgba(26, 188, 156, 1)',
+                        'rgba(52, 73, 94, 1)'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                indexAxis: 'y',
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        max: 100
+                    }
+                }
+            }
+        });
+    }
+    
+    var studentSelect = document.getElementById('studentSelect');
+    var exportBtn = document.getElementById('exportBtn');
+    
+    studentSelect.addEventListener('change', function() {
+        if (this.value) {
+            exportBtn.href = "{% url 'grades:export_grade_report' %}?type=student&student_id=" + this.value;
+            exportBtn.style.display = 'inline-block';
+        } else {
+            exportBtn.style.display = 'none';
+        }
+    });
+});
+</script>
+
+{% else %}
+<div class="card" style="text-align: center; padding: 50px;">
+    <div style="font-size: 48px; margin-bottom: 15px;">🏆</div>
+    <p style="color: #666;">暂无成绩数据</p>
+</div>
+{% endif %}
+{% endblock %}

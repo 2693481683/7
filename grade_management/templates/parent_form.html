@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block title %}添加家长 - 成绩管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>添加家长</h2>
+    <p>填写家长信息</p>
+</div>
+
+<div class="card">
+    <form method="post" style="max-width: 500px;">
+        {% csrf_token %}
+        
+        {% for field in form %}
+        <div class="form-group">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}
+                {% for error in field.errors %}
+                <p class="error">{{ error }}</p>
+                {% endfor %}
+            {% endif %}
+            {% if field.help_text %}
+            <p class="helptext">{{ field.help_text }}</p>
+            {% endif %}
+        </div>
+        {% endfor %}
+        
+        <div style="margin-top: 20px;">
+            <button type="submit" class="btn">保存</button>
+            <a href="{% url 'grades:parent_list' %}" class="btn btn-secondary">取消</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

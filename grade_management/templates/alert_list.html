@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+
+{% block title %}预警消息 - 成绩管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>预警消息</h2>
+    <p>查看系统推送的预警信息</p>
+</div>
+
+<div class="search-form">
+    <form method="get" class="form-row">
+        {% for field in form %}
+        <div class="form-group">
+            <label>{{ field.label }}</label>
+            {{ field }}
+        </div>
+        {% endfor %}
+        <div class="btn-group">
+            <button type="submit" class="btn">查询</button>
+            <a href="{% url 'grades:alert_list' %}" class="btn btn-secondary">重置</a>
+        </div>
+    </form>
+</div>
+
+{% if alerts %}
+<div class="card">
+    <table>
+        <thead>
+            <tr>
+                <th>学生</th>
+                <th>班级</th>
+                <th>课程</th>
+                <th>预警类型</th>
+                <th>预警级别</th>
+                <th>当前成绩</th>
+                <th>上次成绩</th>
+                <th>变动</th>
+                <th>状态</th>
+                <th>时间</th>
+                <th>操作</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for alert in alerts %}
+            <tr>
+                <td>{{ alert.student.name }}</td>
+                <td>{{ alert.student.class_name }}</td>
+                <td>{{ alert.course.name }}</td>
+                <td>
+                    {% if alert.alert_type == 'fail' %}
+                    <span class="badge badge-danger">不及格</span>
+                    {% elif alert.alert_type == 'drop' %}
+                    <span class="badge badge-warning">成绩下降</span>
+                    {% else %}
+                    <span class="badge badge-success">进步</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if alert.alert_level == 'high' %}
+                    <span class="badge badge-danger">高</span>
+                    {% elif alert.alert_level == 'medium' %}
+                    <span class="badge badge-warning">中</span>
+                    {% else %}
+                    <span class="badge badge-info">低</span>
+                    {% endif %}
+                </td>
+                <td>{{ alert.current_score }}</td>
+                <td>{{ alert.previous_score|default:"-" }}</td>
+                <td>
+                    {% if alert.score_change %}
+                        {% if alert.score_change > 0 %}
+                        <span style="color: #2ecc71;">+{{ alert.score_change }}</span>
+                        {% else %}
+                        <span style="color: #e74c3c;">{{ alert.score_change }}</span>
+                        {% endif %}
+                    {% else %}
+                    -
+                    {% endif %}
+                </td>
+                <td>
+                    {% if is_teacher or is_admin %}
+                        {% if alert.is_read_teacher %}
+                        <span class="badge badge-info">已读</span>
+                        {% else %}
+                        <span class="badge badge-danger">未读</span>
+                        {% endif %}
+                    {% elif is_parent %}
+                        {% if alert.is_read_parent %}
+                        <span class="badge badge-info">已读</span>
+                        {% else %}
+                        <span class="badge badge-danger">未读</span>
+                        {% endif %}
+                    {% endif %}
+                </td>
+                <td>{{ alert.created_at|date:"Y-m-d H:i" }}</td>
+                <td>
+                    <a href="{% url 'grades:alert_read' alert.pk %}" class="btn btn-sm btn-secondary">标记已读</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="card" style="text-align: center; padding: 50px;">
+    <div style="font-size: 48px; margin-bottom: 15px;">🎉</div>
+    <p style="color: #666;">暂无预警消息</p>
+</div>
+{% endif %}
+{% endblock %}

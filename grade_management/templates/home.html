@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+
+{% block title %}首页 - 成绩管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>控制台</h2>
+    <p>欢迎使用成绩管理系统</p>
+</div>
+
+{% if is_admin or is_teacher %}
+<div class="stats-grid">
+    <div class="stat-card">
+        <h4>学生总数</h4>
+        <div class="value" style="color: #667eea;">{{ students_count|default:"0" }}</div>
+    </div>
+    <div class="stat-card">
+        <h4>教师总数</h4>
+        <div class="value" style="color: #2ecc71;">{{ teachers_count|default:"0" }}</div>
+    </div>
+    <div class="stat-card">
+        <h4>课程总数</h4>
+        <div class="value" style="color: #f39c12;">{{ courses_count|default:"0" }}</div>
+    </div>
+    <div class="stat-card">
+        <h4>待处理预警</h4>
+        <div class="value {% if alert_count > 0 %}negative{% endif %}">{{ alert_count|default:"0" }}</div>
+    </div>
+</div>
+{% endif %}
+
+<div class="two-col">
+    <div class="card">
+        <div class="card-header">快捷操作</div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+            {% if is_admin %}
+            <a href="{% url 'grades:student_add' %}" class="btn" style="text-align: center; display: block; padding: 15px;">
+                <div style="font-size: 24px; margin-bottom: 5px;">👨‍🎓</div>
+                添加学生
+            </a>
+            {% endif %}
+            {% if is_admin or is_teacher %}
+            <a href="{% url 'grades:grade_input' %}" class="btn" style="text-align: center; display: block; padding: 15px;">
+                <div style="font-size: 24px; margin-bottom: 5px;">📝</div>
+                成绩录入
+            </a>
+            <a href="{% url 'grades:grade_import' %}" class="btn btn-success" style="text-align: center; display: block; padding: 15px;">
+                <div style="font-size: 24px; margin-bottom: 5px;">📤</div>
+                批量导入
+            </a>
+            <a href="{% url 'grades:grade_list' %}" class="btn btn-warning" style="text-align: center; display: block; padding: 15px;">
+                <div style="font-size: 24px; margin-bottom: 5px;">📋</div>
+                成绩查询
+            </a>
+            {% endif %}
+            {% if is_student or is_parent %}
+            <a href="{% url 'grades:my_grades' %}" class="btn" style="text-align: center; display: block; padding: 15px;">
+                <div style="font-size: 24px; margin-bottom: 5px;">📊</div>
+                查看成绩
+            </a>
+            {% endif %}
+            {% if alert_count > 0 %}
+            <a href="{% url 'grades:alert_list' %}" class="btn btn-danger" style="text-align: center; display: block; padding: 15px;">
+                <div style="font-size: 24px; margin-bottom: 5px;">⚠️</div>
+                查看预警
+            </a>
+            {% endif %}
+        </div>
+    </div>
+    
+    {% if is_admin or is_teacher %}
+    <div class="card">
+        <div class="card-header">最新预警</div>
+        {% if recent_alerts %}
+        <table>
+            <thead>
+                <tr>
+                    <th>学生</th>
+                    <th>课程</th>
+                    <th>类型</th>
+                    <th>级别</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for alert in recent_alerts %}
+                <tr>
+                    <td>{{ alert.student.name }}</td>
+                    <td>{{ alert.course.name }}</td>
+                    <td>
+                        {% if alert.alert_type == 'fail' %}
+                        <span class="badge badge-danger">不及格</span>
+                        {% elif alert.alert_type == 'drop' %}
+                        <span class="badge badge-warning">成绩下降</span>
+                        {% else %}
+                        <span class="badge badge-success">进步</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if alert.alert_level == 'high' %}
+                        <span class="badge badge-danger">高</span>
+                        {% elif alert.alert_level == 'medium' %}
+                        <span class="badge badge-warning">中</span>
+                        {% else %}
+                        <span class="badge badge-info">低</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p style="text-align: center; color: #999; padding: 30px;">暂无预警消息</p>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+
+{% if is_admin or is_teacher %}
+<div class="card">
+    <div class="card-header">系统使用说明</div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px;">
+        <div style="padding: 15px; background: #f8f9fa; border-radius: 6px;">
+            <h4 style="color: #667eea; margin-bottom: 10px;">📝 成绩录入</h4>
+            <p style="font-size: 13px; color: #666; line-height: 1.6;">
+                支持单个录入和Excel批量导入两种方式。Excel需包含：学号、姓名、课程、成绩等列。
+            </p>
+        </div>
+        <div style="padding: 15px; background: #f8f9fa; border-radius: 6px;">
+            <h4 style="color: #2ecc71; margin-bottom: 10px;">📊 数据分析</h4>
+            <p style="font-size: 13px; color: #666; line-height: 1.6;">
+                提供班级平均分、个人成绩排名、及格率统计等多维度分析，支持可视化图表展示。
+            </p>
+        </div>
+        <div style="padding: 15px; background: #f8f9fa; border-radius: 6px;">
+            <h4 style="color: #e74c3c; margin-bottom: 10px;">⚠️ 预警系统</h4>
+            <p style="font-size: 13px; color: #666; line-height: 1.6;">
+                自动检测不及格和成绩大幅波动情况，及时推送预警给教师和家长。
+            </p>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% if is_student or is_parent %}
+<div class="card">
+    <div class="card-header">角色说明</div>
+    <div style="padding: 15px;">
+        {% if is_student %}
+        <p style="color: #666; line-height: 1.8;">
+            作为学生角色，您可以：<br>
+            • 查看个人成绩记录<br>
+            • 查看系统推送的预警消息<br>
+            • 了解自己的学习状况
+        </p>
+        {% endif %}
+        {% if is_parent %}
+        <p style="color: #666; line-height: 1.8;">
+            作为家长角色，您可以：<br>
+            • 查看关联学生的成绩记录<br>
+            • 查看系统推送的预警消息<br>
+            • 及时了解孩子的学习状况
+        </p>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+{% endblock %}

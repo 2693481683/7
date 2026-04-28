@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+
+{% block title %}我的成绩 - 成绩管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>我的成绩</h2>
+    <p>查看个人成绩记录</p>
+</div>
+
+{% if stats %}
+<div class="stats-grid">
+    <div class="stat-card">
+        <h4>平均分数</h4>
+        <div class="value" style="color: #667eea;">{{ stats.avg_score|floatformat:2 }}</div>
+    </div>
+    <div class="stat-card">
+        <h4>及格科目</h4>
+        <div class="value positive">{{ stats.pass_count }}</div>
+    </div>
+    <div class="stat-card">
+        <h4>不及格科目</h4>
+        <div class="value negative">{{ stats.fail_count }}</div>
+    </div>
+    <div class="stat-card">
+        <h4>及格率</h4>
+        <div class="value {% if stats.pass_rate >= 60 %}positive{% else %}negative{% endif %}">{{ stats.pass_rate }}%</div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">学生信息</div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 20px;">
+        <div>
+            <label style="color: #999; font-size: 13px;">学号</label>
+            <div style="font-size: 16px; font-weight: 500;">{{ student.student_id }}</div>
+        </div>
+        <div>
+            <label style="color: #999; font-size: 13px;">姓名</label>
+            <div style="font-size: 16px; font-weight: 500;">{{ student.name }}</div>
+        </div>
+        <div>
+            <label style="color: #999; font-size: 13px;">班级</label>
+            <div style="font-size: 16px; font-weight: 500;">{{ student.class_name }}</div>
+        </div>
+        <div>
+            <label style="color: #999; font-size: 13px;">性别</label>
+            <div style="font-size: 16px; font-weight: 500;">{{ student.gender }}</div>
+        </div>
+    </div>
+</div>
+
+{% if stats.course_stats %}
+<div class="card">
+    <div class="card-header">各科目平均分</div>
+    <table>
+        <thead>
+            <tr>
+                <th>课程</th>
+                <th>平均分</th>
+                <th>成绩记录数</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for stat in stats.course_stats %}
+            <tr>
+                <td>{{ stat.course__name }}</td>
+                <td>{{ stat.avg_score|floatformat:2 }}</td>
+                <td>{{ stat.grade_count }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+<div class="card">
+    <div class="card-header">成绩详情</div>
+    <table>
+        <thead>
+            <tr>
+                <th>课程</th>
+                <th>成绩类型</th>
+                <th>考试日期</th>
+                <th>成绩</th>
+                <th>等级</th>
+                <th>状态</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for grade in grades %}
+            <tr>
+                <td>{{ grade.course.name }}</td>
+                <td>{{ grade.get_score_type_display }}</td>
+                <td>{{ grade.exam_date|date:"Y-m-d"|default:"-" }}</td>
+                <td><strong>{{ grade.score }}</strong></td>
+                <td>
+                    {% if grade.get_grade_level == '优秀' %}
+                    <span class="badge badge-success">优秀</span>
+                    {% elif grade.get_grade_level == '良好' %}
+                    <span class="badge badge-info">良好</span>
+                    {% elif grade.get_grade_level == '中等' %}
+                    <span class="badge badge-primary">中等</span>
+                    {% elif grade.get_grade_level == '及格' %}
+                    <span class="badge badge-warning">及格</span>
+                    {% else %}
+                    <span class="badge badge-danger">不及格</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if grade.is_passing %}
+                    <span class="badge badge-success">及格</span>
+                    {% else %}
+                    <span class="badge badge-danger">不及格</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="card">
+    <div class="card-header">导出个人报表</div>
+    <a href="{% url 'grades:export_grade_report' %}?type=student&student_id={{ student.student_id }}" class="btn btn-success">
+        📥 导出个人成绩报表
+    </a>
+</div>
+
+{% else %}
+<div class="card" style="text-align: center; padding: 50px;">
+    <div style="font-size: 48px; margin-bottom: 15px;">📋</div>
+    <p style="color: #666;">暂无成绩记录</p>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,230 @@
+{% extends 'base.html' %}
+
+{% block title %}数据统计 - 成绩管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>数据统计</h2>
+    <p>多维度成绩数据分析</p>
+</div>
+
+<div class="search-form">
+    <form method="get" class="form-row">
+        {% for field in form %}
+        <div class="form-group">
+            <label>{{ field.label }}</label>
+            {{ field }}
+        </div>
+        {% endfor %}
+        <div class="btn-group">
+            <button type="submit" class="btn">查询</button>
+            <a href="{% url 'grades:statistics' %}" class="btn btn-secondary">重置</a>
+        </div>
+    </form>
+</div>
+
+{% if total_count %}
+<div class="stats-grid">
+    <div class="stat-card">
+        <h4>平均分数</h4>
+        <div class="value" style="color: #667eea;">{{ avg_score|default:"0"|floatformat:2 }}</div>
+        <div class="trend">总记录数：{{ total_count }}</div>
+    </div>
+    <div class="stat-card">
+        <h4>最高分数</h4>
+        <div class="value positive">{{ max_score|default:"0" }}</div>
+    </div>
+    <div class="stat-card">
+        <h4>最低分数</h4>
+        <div class="value negative">{{ min_score|default:"0" }}</div>
+    </div>
+    <div class="stat-card">
+        <h4>及格率</h4>
+        <div class="value {% if pass_rate >= 60 %}positive{% else %}negative{% endif %}">{{ pass_rate|default:"0" }}%</div>
+        <div class="trend">及格: {{ pass_count }} | 不及格: {{ fail_count }}</div>
+    </div>
+</div>
+
+<div class="two-col">
+    <div class="card">
+        <div class="card-header">班级平均分排名</div>
+        <div class="chart-container">
+            <canvas id="classChart"></canvas>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-header">课程平均分统计</div>
+        <div class="chart-container">
+            <canvas id="courseChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">及格/不及格分布</div>
+    <div class="chart-container" style="max-width: 400px; margin: 0 auto;">
+        <canvas id="passChart"></canvas>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">班级统计详情</div>
+    <table>
+        <thead>
+            <tr>
+                <th>班级</th>
+                <th>学生数</th>
+                <th>成绩记录数</th>
+                <th>平均分</th>
+                <th>排名</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for stat in class_stats %}
+            <tr>
+                <td>{{ stat.student__class_name }}</td>
+                <td>{{ stat.student_count }}</td>
+                <td>{{ stat.grade_count }}</td>
+                <td>{{ stat.avg_score|floatformat:2 }}</td>
+                <td>
+                    <span class="badge badge-primary">第{{ forloop.counter }}名</span>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="card">
+    <div class="card-header">课程统计详情</div>
+    <table>
+        <thead>
+            <tr>
+                <th>课程</th>
+                <th>成绩记录数</th>
+                <th>平均分</th>
+                <th>最高分</th>
+                <th>最低分</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for stat in course_stats %}
+            <tr>
+                <td>{{ stat.course__name }}</td>
+                <td>{{ stat.grade_count }}</td>
+                <td>{{ stat.avg_score|floatformat:2 }}</td>
+                <td>{{ stat.max_score }}</td>
+                <td>{{ stat.min_score }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="card">
+    <div class="card-header">导出报表</div>
+    <div style="display: flex; gap: 15px; align-items: center;">
+        <a href="{% url 'grades:export_grade_report' %}?type=class{% if request.GET.class_name %}&class_name={{ request.GET.class_name }}{% endif %}{% if request.GET.course %}&course={{ request.GET.course }}{% endif %}" class="btn btn-success">
+            📥 导出班级报表
+        </a>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var classNames = {{ class_names|safe }};
+    var classAvgs = {{ class_avgs|safe }};
+    
+    var courseNames = {{ course_names|safe }};
+    var courseAvgs = {{ course_avgs|safe }};
+    
+    var passCount = {{ pass_count_json|safe }};
+    
+    var classCtx = document.getElementById('classChart').getContext('2d');
+    new Chart(classCtx, {
+        type: 'bar',
+        data: {
+            labels: classNames,
+            datasets: [{
+                label: '平均分',
+                data: classAvgs,
+                backgroundColor: 'rgba(102, 126, 234, 0.7)',
+                borderColor: 'rgba(102, 126, 234, 1)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 100
+                }
+            }
+        }
+    });
+    
+    var courseCtx = document.getElementById('courseChart').getContext('2d');
+    new Chart(courseCtx, {
+        type: 'bar',
+        data: {
+            labels: courseNames,
+            datasets: [{
+                label: '平均分',
+                data: courseAvgs,
+                backgroundColor: 'rgba(46, 204, 113, 0.7)',
+                borderColor: 'rgba(46, 204, 113, 1)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 100
+                }
+            }
+        }
+    });
+    
+    var passCtx = document.getElementById('passChart').getContext('2d');
+    new Chart(passCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['及格', '不及格'],
+            datasets: [{
+                data: passCount,
+                backgroundColor: [
+                    'rgba(46, 204, 113, 0.7)',
+                    'rgba(231, 76, 60, 0.7)'
+                ],
+                borderColor: [
+                    'rgba(46, 204, 113, 1)',
+                    'rgba(231, 76, 60, 1)'
+                ],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                }
+            }
+        }
+    });
+});
+</script>
+
+{% else %}
+<div class="card" style="text-align: center; padding: 50px;">
+    <div style="font-size: 48px; margin-bottom: 15px;">📊</div>
+    <p style="color: #666;">暂无成绩数据</p>
+</div>
+{% endif %}
+{% endblock %}

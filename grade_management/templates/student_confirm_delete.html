@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block title %}确认删除 - 成绩管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>确认删除</h2>
+    <p>确认要删除该学生信息吗？</p>
+</div>
+
+<div class="card">
+    <div style="padding: 20px; background: #f8d7da; border-radius: 6px; margin-bottom: 20px;">
+        <h4 style="color: #721c24; margin-bottom: 15px;">警告</h4>
+        <p style="color: #721c24; line-height: 1.8;">
+            您确定要删除学生 <strong>{{ student.name }}</strong> 的信息吗？<br><br>
+            <strong>学号：</strong>{{ student.student_id }}<br>
+            <strong>班级：</strong>{{ student.class_name }}<br>
+            <strong>性别：</strong>{{ student.gender }}
+        </p>
+    </div>
+    
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">确认删除</button>
+        <a href="{% url 'grades:student_list' %}" class="btn btn-secondary">取消</a>
+    </form>
+</div>
+{% endblock %}

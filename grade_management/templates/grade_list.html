@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+
+{% block title %}成绩查询 - 成绩管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>成绩查询</h2>
+    <p>查询学生成绩记录</p>
+</div>
+
+{% if is_admin or is_teacher %}
+<div class="search-form">
+    <form method="get" class="form-row">
+        {% for field in form %}
+        <div class="form-group">
+            <label>{{ field.label }}</label>
+            {{ field }}
+        </div>
+        {% endfor %}
+        <div class="btn-group" style="align-self: flex-end;">
+            <button type="submit" class="btn">查询</button>
+            <a href="{% url 'grades:grade_list' %}" class="btn btn-secondary">重置</a>
+        </div>
+    </form>
+</div>
+{% endif %}
+
+{% if is_admin or is_teacher %}
+<div style="margin-bottom: 20px;">
+    <a href="{% url 'grades:grade_input' %}" class="btn">手动录入</a>
+    <a href="{% url 'grades:grade_import' %}" class="btn btn-success">批量导入</a>
+</div>
+{% endif %}
+
+{% if grades %}
+<div class="card">
+    <table>
+        <thead>
+            <tr>
+                <th>学号</th>
+                <th>学生姓名</th>
+                <th>班级</th>
+                <th>课程</th>
+                <th>成绩类型</th>
+                <th>考试日期</th>
+                <th>成绩</th>
+                <th>等级</th>
+                <th>状态</th>
+                <th>录入教师</th>
+                <th>录入时间</th>
+                {% if is_admin or is_teacher %}
+                <th>操作</th>
+                {% endif %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for grade in grades %}
+            <tr>
+                <td>{{ grade.student.student_id }}</td>
+                <td>{{ grade.student.name }}</td>
+                <td>{{ grade.student.class_name }}</td>
+                <td>{{ grade.course.name }}</td>
+                <td>{{ grade.get_score_type_display }}</td>
+                <td>{{ grade.exam_date|date:"Y-m-d"|default:"-" }}</td>
+                <td><strong>{{ grade.score }}</strong></td>
+                <td>
+                    {% if grade.get_grade_level == '优秀' %}
+                    <span class="badge badge-success">优秀</span>
+                    {% elif grade.get_grade_level == '良好' %}
+                    <span class="badge badge-info">良好</span>
+                    {% elif grade.get_grade_level == '中等' %}
+                    <span class="badge badge-primary">中等</span>
+                    {% elif grade.get_grade_level == '及格' %}
+                    <span class="badge badge-warning">及格</span>
+                    {% else %}
+                    <span class="badge badge-danger">不及格</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if grade.is_passing %}
+                    <span class="badge badge-success">及格</span>
+                    {% else %}
+                    <span class="badge badge-danger">不及格</span>
+                    {% endif %}
+                </td>
+                <td>{{ grade.entered_by.name|default:"-" }}</td>
+                <td>{{ grade.created_at|date:"Y-m-d H:i" }}</td>
+                {% if is_admin or is_teacher %}
+                <td>
+                    <a href="{% url 'grades:grade_edit' grade.pk %}" class="btn btn-sm">编辑</a>
+                </td>
+                {% endif %}
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% if is_admin or is_teacher %}
+<div class="card">
+    <div class="card-header">导出成绩</div>
+    <a href="{% url 'grades:export_grade_report' %}?type=class{% if request.GET.class_name %}&class_name={{ request.GET.class_name }}{% endif %}{% if request.GET.course %}&course={{ request.GET.course }}{% endif %}" class="btn btn-success">
+        📥 导出班级报表
+    </a>
+</div>
+{% endif %}
+
+{% else %}
+<div class="card" style="text-align: center; padding: 50px;">
+    <div style="font-size: 48px; margin-bottom: 15px;">📋</div>
+    <p style="color: #666;">暂无成绩数据</p>
+</div>
+{% endif %}
+{% endblock %}
