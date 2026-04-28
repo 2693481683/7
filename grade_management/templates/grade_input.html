@@ -3,39 +3,56 @@
 {% block title %}成绩录入 - 成绩管理系统{% endblock %}
 
 {% block content %}
-<h2>成绩录入</h2>
-<hr style="margin: 20px 0;">
+<div class="page-header">
+    <h2>成绩录入</h2>
+    <p>手动录入学生成绩</p>
+</div>
 
-<form method="post" style="max-width: 500px;">
-    {% csrf_token %}
-    
-    {% for field in form %}
-    <div class="form-group">
-        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-        {{ field }}
-        {% if field.errors %}
-            {% for error in field.errors %}
-            <p style="color: #e74c3c; font-size: 12px; margin-top: 5px;">{{ error }}</p>
+<div class="two-col">
+    <div class="card">
+        <div class="card-header">录入成绩</div>
+        <form method="post">
+            {% csrf_token %}
+            
+            {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                    {% for error in field.errors %}
+                    <p class="error">{{ error }}</p>
+                    {% endfor %}
+                {% endif %}
+            </div>
             {% endfor %}
-        {% endif %}
+            
+            <button type="submit" class="btn btn-success">录入成绩</button>
+        </form>
     </div>
-    {% endfor %}
     
-    <div style="margin-top: 20px;">
-        <button type="submit" class="btn btn-success">录入成绩</button>
-        <a href="{% url 'grades:home' %}" class="btn" style="background-color: #95a5a6;">返回</a>
+    <div class="card">
+        <div class="card-header">操作说明</div>
+        <div style="padding: 15px;">
+            <h4 style="color: #667eea; margin-bottom: 15px;">单个录入</h4>
+            <p style="color: #666; line-height: 1.8; margin-bottom: 20px;">
+                选择学生、课程，填写成绩和考试日期，点击"录入成绩"按钮完成录入。
+                同一学生、课程、成绩类型、考试日期的组合只能录入一次。
+            </p>
+            
+            <h4 style="color: #2ecc71; margin-bottom: 15px;">批量导入</h4>
+            <p style="color: #666; line-height: 1.8; margin-bottom: 15px;">
+                如需批量导入成绩，请点击下方按钮进入批量导入页面，支持Excel文件导入。
+            </p>
+            <a href="{% url 'grades:grade_import' %}" class="btn btn-success">📤 批量导入</a>
+            
+            <h4 style="color: #e74c3c; margin-bottom: 15px; margin-top: 25px;">成绩校验</h4>
+            <ul style="color: #666; line-height: 1.8; margin-left: 20px;">
+                <li>成绩必须在0-100分之间</li>
+                <li>系统自动检测不及格成绩</li>
+                <li>系统自动检测成绩大幅波动</li>
+                <li>异常情况将自动推送预警</li>
+            </ul>
+        </div>
     </div>
-</form>
-
-<div style="margin-top: 30px; padding: 15px; background-color: #e8f4f8; border-radius: 5px;">
-    <h4 style="color: #3498db; margin-bottom: 10px;">操作说明</h4>
-    <p style="color: #666; font-size: 14px;">
-        1. 先在下拉菜单中选择学生<br>
-        2. 选择要录入成绩的课程<br>
-        3. 输入成绩（0-100分，支持小数）<br>
-        4. 点击"录入成绩"按钮保存<br>
-        <br>
-        <strong>注意：</strong>每位学生每门课程只能录入一次成绩。
-    </p>
 </div>
 {% endblock %}

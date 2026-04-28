@@ -1,29 +1,36 @@
 {% extends 'base.html' %}
 
-{% block title %}{% if student %}编辑学生{% else %}添加学生{% endif %} - 成绩管理系统{% endblock %}
+{% block title %}{% if edit_mode %}编辑学生{% else %}添加学生{% endif %} - 成绩管理系统{% endblock %}
 
 {% block content %}
-<h2>{% if student %}编辑学生{% else %}添加学生{% endif %}</h2>
-<hr style="margin: 20px 0;">
+<div class="page-header">
+    <h2>{% if edit_mode %}编辑学生{% else %}添加学生{% endif %}</h2>
+    <p>填写学生信息</p>
+</div>
 
-<form method="post" style="max-width: 500px;">
-    {% csrf_token %}
-    
-    {% for field in form %}
-    <div class="form-group">
-        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-        {{ field }}
-        {% if field.errors %}
-            {% for error in field.errors %}
-            <p style="color: #e74c3c; font-size: 12px; margin-top: 5px;">{{ error }}</p>
-            {% endfor %}
-        {% endif %}
-    </div>
-    {% endfor %}
-    
-    <div style="margin-top: 20px;">
-        <button type="submit" class="btn">保存</button>
-        <a href="{% url 'grades:student_list' %}" class="btn" style="background-color: #95a5a6;">取消</a>
-    </div>
-</form>
+<div class="card">
+    <form method="post" style="max-width: 500px;">
+        {% csrf_token %}
+        
+        {% for field in form %}
+        <div class="form-group">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}
+                {% for error in field.errors %}
+                <p class="error">{{ error }}</p>
+                {% endfor %}
+            {% endif %}
+            {% if field.help_text %}
+            <p class="helptext">{{ field.help_text }}</p>
+            {% endif %}
+        </div>
+        {% endfor %}
+        
+        <div style="margin-top: 20px;">
+            <button type="submit" class="btn">保存</button>
+            <a href="{% url 'grades:student_list' %}" class="btn btn-secondary">取消</a>
+        </div>
+    </form>
+</div>
 {% endblock %}

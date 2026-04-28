@@ -3,42 +3,70 @@
 {% block title %}学生管理 - 成绩管理系统{% endblock %}
 
 {% block content %}
-<h2>学生管理</h2>
-<hr style="margin: 20px 0;">
+<div class="page-header">
+    <h2>学生管理</h2>
+    <p>管理学生信息</p>
+</div>
+
+<div class="search-form">
+    <form method="get" class="form-row">
+        <div class="form-group">
+            <label>学生姓名</label>
+            <input type="text" name="name" class="form-control" value="{{ search_name }}" placeholder="请输入学生姓名">
+        </div>
+        <div class="form-group">
+            <label>班级</label>
+            <input type="text" name="class_name" class="form-control" value="{{ search_class }}" placeholder="请输入班级">
+        </div>
+        <div class="btn-group" style="align-self: flex-end;">
+            <button type="submit" class="btn">查询</button>
+            <a href="{% url 'grades:student_list' %}" class="btn btn-secondary">重置</a>
+        </div>
+    </form>
+</div>
 
 <div style="margin-bottom: 20px;">
     <a href="{% url 'grades:student_add' %}" class="btn">添加学生</a>
 </div>
 
 {% if students %}
-<table>
-    <thead>
-        <tr>
-            <th>学号</th>
-            <th>姓名</th>
-            <th>班级</th>
-            <th>性别</th>
-            <th>创建时间</th>
-            <th>操作</th>
-        </tr>
-    </thead>
-    <tbody>
-        {% for student in students %}
-        <tr>
-            <td>{{ student.student_id }}</td>
-            <td>{{ student.name }}</td>
-            <td>{{ student.class_name }}</td>
-            <td>{{ student.gender }}</td>
-            <td>{{ student.created_at|date:"Y-m-d H:i" }}</td>
-            <td>
-                <a href="{% url 'grades:student_edit' student.pk %}" class="btn" style="padding: 4px 8px; font-size: 12px;">编辑</a>
-                <a href="{% url 'grades:student_delete' student.pk %}" class="btn btn-danger" style="padding: 4px 8px; font-size: 12px;">删除</a>
-            </td>
-        </tr>
-        {% endfor %}
-    </tbody>
-</table>
+<div class="card">
+    <table>
+        <thead>
+            <tr>
+                <th>学号</th>
+                <th>姓名</th>
+                <th>班级</th>
+                <th>性别</th>
+                <th>联系电话</th>
+                <th>关联用户</th>
+                <th>创建时间</th>
+                <th>操作</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for student in students %}
+            <tr>
+                <td>{{ student.student_id }}</td>
+                <td>{{ student.name }}</td>
+                <td>{{ student.class_name }}</td>
+                <td>{{ student.gender }}</td>
+                <td>{{ student.phone|default:"-" }}</td>
+                <td>{{ student.user.username|default:"-" }}</td>
+                <td>{{ student.created_at|date:"Y-m-d H:i" }}</td>
+                <td>
+                    <a href="{% url 'grades:student_edit' student.pk %}" class="btn btn-sm">编辑</a>
+                    <a href="{% url 'grades:student_delete' student.pk %}" class="btn btn-sm btn-danger">删除</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
 {% else %}
-<p style="text-align: center; color: #666; padding: 40px;">暂无学生信息，请先添加学生。</p>
+<div class="card" style="text-align: center; padding: 50px;">
+    <div style="font-size: 48px; margin-bottom: 15px;">👨‍🎓</div>
+    <p style="color: #666;">暂无学生信息</p>
+</div>
 {% endif %}
 {% endblock %}

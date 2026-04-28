@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+
+{% block title %}成绩批量导入 - 成绩管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>成绩批量导入</h2>
+    <p>通过Excel文件批量导入学生成绩</p>
+</div>
+
+<div class="card">
+    <div class="card-header">上传Excel文件</div>
+    <form method="post" enctype="multipart/form-data" style="max-width: 600px;">
+        {% csrf_token %}
+        
+        {% for field in form %}
+        <div class="form-group">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}
+                {% for error in field.errors %}
+                <p class="error">{{ error }}</p>
+                {% endfor %}
+            {% endif %}
+        </div>
+        {% endfor %}
+        
+        <button type="submit" class="btn btn-success">开始导入</button>
+    </form>
+</div>
+
+<div class="card">
+    <div class="card-header">Excel格式说明</div>
+    <div style="padding: 15px;">
+        <h4 style="color: #667eea; margin-bottom: 15px;">必填列</h4>
+        <table>
+            <thead>
+                <tr>
+                    <th>列名</th>
+                    <th>说明</th>
+                    <th>示例</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>学号</td>
+                    <td>学生的唯一标识</td>
+                    <td>2024001</td>
+                </tr>
+                <tr>
+                    <td>姓名</td>
+                    <td>学生姓名</td>
+                    <td>张三</td>
+                </tr>
+                <tr>
+                    <td>课程</td>
+                    <td>课程名称</td>
+                    <td>数学</td>
+                </tr>
+                <tr>
+                    <td>成绩</td>
+                    <td>分数（0-100）</td>
+                    <td>85.5</td>
+                </tr>
+            </tbody>
+        </table>
+        
+        <h4 style="color: #667eea; margin: 20px 0 15px 0;">可选列</h4>
+        <table>
+            <thead>
+                <tr>
+                    <th>列名</th>
+                    <th>说明</th>
+                    <th>示例</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>考试日期</td>
+                    <td>考试日期</td>
+                    <td>2024-01-15</td>
+                </tr>
+                <tr>
+                    <td>成绩类型</td>
+                    <td>单元测试/期中考试/期末考试/月考/小测/其他</td>
+                    <td>期中考试</td>
+                </tr>
+            </tbody>
+        </table>
+        
+        <div style="margin-top: 20px; padding: 15px; background: #fff3cd; border-radius: 6px;">
+            <h4 style="color: #856404; margin-bottom: 10px;">注意事项</h4>
+            <ul style="color: #856404; margin-left: 20px; line-height: 1.8;">
+                <li>第一行必须是列标题</li>
+                <li>学号和姓名必须与系统中已存在的学生匹配</li>
+                <li>成绩必须是0-100之间的数字</li>
+                <li>如果系统中已存在相同学生、课程、成绩类型、考试日期的记录，将更新该记录</li>
+                <li>支持 .xlsx 和 .xls 格式</li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}
